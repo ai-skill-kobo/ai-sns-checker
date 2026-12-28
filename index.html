@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI臭＆X/noteシャドウバン地雷チェッカー（無料Web診断）｜工房長 AI検証＆仕組み化ラボ</title>
+  <meta name="description" content="登録不要・完全無料。Xポストやnote下書きのAIテンプレ臭・X加重280字・シャドウバン地雷・今のフェーズで逆効果になるNGマーケティング戦術を10秒で診断します。" />
+  <style>
+    :root {
+      --ink: #0f172a;
+      --sub: #334155;
+      --muted: #64748b;
+      --cyan: #0284c7;
+      --amber: #d97706;
+      --red: #dc2626;
+      --green: #059669;
+      --bg1: #f0fdfa;
+      --bg2: #e0f7fa;
+      --bg3: #fef9c3;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 55%, var(--bg3) 100%);
+      min-height: 100vh;
+      padding: 24px 16px 64px;
+      line-height: 1.6;
+    }
+    .wrap { max-width: 880px; margin: 0 auto; }
+    .hero {
+      background: #fff; border: 3px solid var(--ink); border-radius: 24px;
+      box-shadow: 8px 8px 0 var(--ink); padding: 24px 28px; margin-bottom: 22px;
+    }
+    .pill {
+      display: inline-block; background: var(--ink); color: #fde68a;
+      font-size: 13px; font-weight: 900; padding: 4px 14px; border-radius: 999px;
+      margin-bottom: 10px; letter-spacing: 0.03em;
+    }
+    h1 { font-size: clamp(22px, 4vw, 32px); font-weight: 900; line-height: 1.25; margin-bottom: 8px; }
+    h1 span { color: var(--cyan); }
+    .lead { font-size: 14px; color: var(--sub); font-weight: 600; }
+
+    .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tab-btn {
+      flex: 1; min-width: 180px; background: #fff; color: var(--ink);
+      border: 3px solid var(--ink); border-radius: 14px; padding: 12px 14px;
+      font-size: 14px; font-weight: 900; cursor: pointer; transition: transform 0.1s;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .tab-btn:hover { transform: translate(-1px, -1px); }
+    .tab-btn.active { background: var(--ink); color: #fde68a; box-shadow: 2px 2px 0 var(--cyan); }
+
+    .card {
+      background: #fff; border: 3px solid var(--ink); border-radius: 22px;
+      box-shadow: 8px 8px 0 var(--ink); padding: 24px; margin-bottom: 20px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    label.sec-title { display: block; font-size: 15px; font-weight: 900; margin-bottom: 8px; }
+    textarea {
+      width: 100%; min-height: 160px; padding: 14px; font-size: 15px; font-family: inherit;
+      border: 2.5px solid var(--ink); border-radius: 14px; resize: vertical; background: #f8fafc;
+    }
+    .mode-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 16px; align-items: center; }
+    .chip {
+      border: 2px solid var(--ink); background: #fff; padding: 6px 12px; border-radius: 999px;
+      font-size: 13px; font-weight: 800; cursor: pointer; user-select: none;
+    }
+    .chip.on { background: #e0f2fe; border-color: var(--cyan); color: #0369a1; }
+    .btn-primary {
+      background: var(--cyan); color: #fff; border: 3px solid var(--ink);
+      border-radius: 14px; padding: 12px 22px; font-size: 15px; font-weight: 900;
+      cursor: pointer; box-shadow: 4px 4px 0 var(--ink);
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-share {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--ink); color: #fff; border: 2.5px solid var(--ink);
+      border-radius: 12px; padding: 10px 18px; font-size: 14px; font-weight: 900;
+      text-decoration: none; cursor: pointer;
+    }
+    .btn-ghost {
+      background: #fff; color: var(--ink); border: 2px solid var(--ink);
+      border-radius: 10px; padding: 6px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+
+    .result-box {
+      margin-top: 18px; padding: 18px; border-radius: 16px;
+      border: 2.5px solid var(--ink); background: #f8fafc;
+    }
+    .score-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+    .rank-badge {
+      font-size: 28px; font-weight: 900; padding: 6px 18px; border-radius: 14px;
+      border: 3px solid var(--ink); background: #dcfce7; color: #166534;
+    }
+    .rank-badge.warn { background: #fef3c7; color: #92400e; }
+    .rank-badge.danger { background: #fee2e2; color: #991b1b; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #fff; border: 2px solid #cbd5e1; border-radius: 12px; padding: 10px 12px; }
+    .kpi .k { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .kpi .v { font-size: 20px; font-weight: 900; }
+    .issue-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .issue { padding: 10px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 700; border-left: 5px solid var(--ink); background: #fff; }
+    .issue.err { border-left-color: var(--red); background: #fef2f2; color: #7f1d1d; }
+    .issue.warn { border-left-color: var(--amber); background: #fffbeb; color: #78350f; }
+    .issue.ok { border-left-color: var(--green); background: #ecfdf5; color: #065f46; }
+
+    .check-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0 18px; }
+    .chk-item {
+      display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px;
+      border: 2px solid #cbd5e1; border-radius: 12px; background: #fff; cursor: pointer;
+      font-size: 14px; font-weight: 700;
+    }
+    .chk-item input { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; }
+    .chk-item.hit { border-color: var(--red); background: #fef2f2; }
+
+    .tag-group { margin-bottom: 14px; }
+    .tag-group .tg-label { font-size: 13px; font-weight: 900; color: var(--sub); margin-bottom: 6px; }
+    .tag-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .strat-card {
+      background: #fff; border: 2px solid var(--ink); border-radius: 14px;
+      padding: 12px 14px; margin-bottom: 10px;
+    }
+    .strat-card.blocked { border-color: var(--red); background: #fef2f2; }
+    .strat-card .st-title { font-size: 14.5px; font-weight: 900; margin-bottom: 4px; }
+    .strat-card .st-desc { font-size: 13px; color: var(--sub); }
+
+    .cta-box {
+      background: var(--ink); color: #f8fafc; border: 3px solid var(--ink);
+      border-radius: 22px; padding: 24px 26px; box-shadow: 8px 8px 0 var(--cyan);
+    }
+    .cta-box h2 { font-size: 20px; font-weight: 900; color: #fde68a; margin-bottom: 8px; }
+    .cta-box p { font-size: 14px; color: #e2e8f0; margin-bottom: 16px; }
+    .cta-links { display: flex; gap: 12px; flex-wrap: wrap; }
+    .cta-btn {
+      display: inline-block; background: #38bdf8; color: var(--ink); font-weight: 900;
+      padding: 11px 18px; border-radius: 12px; text-decoration: none; font-size: 14px;
+    }
+    .cta-btn.alt { background: #fde68a; }
+    .note-foot { text-align: center; margin-top: 22px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="pill">工房長 ｜ AI検証＆仕組み化ラボ（登録不要・完全無料Webツール）</div>
+      <h1>AI臭＆X/note<span>シャドウバン地雷</span>チェッカー</h1>
+      <p class="lead">AIにX運用を丸投げして3日でシャドウバン（インプ1〜4）になった実体験と、45戦略マーケティングDBから作った実戦診断ツールです。データはブラウザ内だけで処理され、外部送信は一切ありません。</p>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="tab-voice">① 投稿・記事のAI臭＆地雷診断</button>
+      <button class="tab-btn" data-tab="tab-ban">② Xシャドウバン危険度10問診断</button>
+      <button class="tab-btn" data-tab="tab-strat">③ 逆効果NG戦術チェッカー</button>
+    </nav>
+
+    <!-- TAB 1: Voice & Post Linter -->
+    <section id="tab-voice" class="card panel active">
+      <label class="sec-title" for="draftInput">Xポストまたはnote導入文を貼り付けてください</label>
+      <div class="mode-row">
+        <span style="font-size:13px;font-weight:800;">診断対象：</span>
+        <button class="chip on" data-kind="x">Xポスト（加重280字）</button>
+        <button class="chip" data-kind="note">note記事（スマホ可読＆AI臭）</button>
+        <button class="btn-ghost" id="sampleBadBtn">悪い例を試す</button>
+        <button class="btn-ghost" id="sampleGoodBtn">良い例を試す</button>
+      </div>
+      <textarea id="draftInput" placeholder="ここに下書きを貼り付けるとリアルタイムで診断します..."></textarea>
+      <div class="result-box" id="voiceResult">
+        <div class="score-head">
+          <div>
+            <div style="font-size:13px;font-weight:800;color:var(--muted);">診断スコア（100点満点）</div>
+            <div style="font-size:32px;font-weight:900;" id="vScore">-- 点</div>
+          </div>
+          <div class="rank-badge" id="vRank">入力待ち</div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="k">X加重文字数 / 上限280</div><div class="v" id="kWeight">0 / 280</div></div>
+          <div class="kpi"><div class="k">AIテンプレ・広報臭</div><div class="v" id="kSlop">0 件</div></div>
+          <div class="kpi"><div class="k">X地雷（URL/過剰タグ）</div><div class="v" id="kMine">0 件</div></div>
+          <div class="kpi"><div class="k">スマホ長文壁段落</div><div class="v" id="kWall">0 箇所</div></div>
+        </div>
+        <ul class="issue-list" id="vIssues"><li class="issue ok">上の入力欄にテキストを貼るか「悪い例を試す」を押してください。</li></ul>
+        <a id="vShareBtn" class="btn-share" target="_blank" rel="noopener" href="#">診断結果をXでシェアする</a>
+      </div>
+    </section>
+
+    <!-- TAB 2: Shadowban Risk Audit -->
+    <section id="tab-ban" class="card panel">
+      <label class="sec-title">あなたのX・note運用で「当てはまる項目」にチェックしてください（実測ベース10問）</label>
+      <div class="check-list" id="banChecks"></div>
+      <div class="result-box" id="banResult">
+        <div class="score-head">
+          <div>
+            <div style="font-size:13px;font-weight:800;color:var(--muted);">シャドウバン＆露出低下リスク判定</div>
+            <div style="font-size:28px;font-weight:900;" id="bScore">危険度 0 / 100</div>
+          </div>
+          <div class="rank-badge" id="bRank">安全ゾーン</div>
+        </div>
+        <ul class="issue-list" id="bAdvice"></ul>
+        <a id="bShareBtn" class="btn-share" target="_blank" rel="noopener" href="#">危険度チェック結果をXでシェアする</a>
+      </div>
+    </section>
+
+    <!-- TAB 3: Strategy Backfire Checker -->
+    <section id="tab-strat" class="card panel">
+      <label class="sec-title">今のフェーズ・強み・制約を選ぶと「効く戦略」と「今やると逆効果なNG戦術」を仕分けます</label>
+      <div class="tag-group">
+        <div class="tg-label">1. 現在のフェーズ（1つ選択）</div>
+        <div class="tag-wrap" id="tgPhase"></div>
+      </div>
+      <div class="tag-group">
+        <div class="tg-label">2. 自分の強み・商材（複数選択OK）</div>
+        <div class="tag-wrap" id="tgStrength"></div>
+      </div>
+      <div class="tag-group">
+        <div class="tg-label">3. 今の制約条件（当てはまるものを選択）</div>
+        <div class="tag-wrap" id="tgConstraint"></div>
+      </div>
+      <div class="result-box">
+        <div style="font-size:15px;font-weight:900;color:var(--red);margin-bottom:8px;">❌ 今やると逆効果・時期尚早なNG戦術（ブロック推奨）</div>
+        <div id="stBlocked"></div>
+        <div style="font-size:15px;font-weight:900;color:var(--green);margin:14px 0 8px;">✅ 今の条件で最もレバレッジが効く推奨戦略TOP5</div>
+        <div id="stRec"></div>
+      </div>
+    </section>
+
+    <!-- CTA Box -->
+    <aside class="cta-box">
+      <h2>さらに自動でガード＆一次データ検証したい方へ</h2>
+      <p>このWeb診断の元になった「AIにX運用を丸投げして3日でバンされた全実録ログ」や、Claude Code / Codex / Antigravity で動く自動チェックCLI・決算書18社＆不動産58万件の一次データ検証スキルは、すべて note（工房長｜AI検証＆仕組み化）で公開しています。</p>
+      <div class="cta-links">
+        <a class="cta-btn" href="https://note.com/ai_skill_kobo" target="_blank" rel="noopener">無料実験ログ＆記事一覧を見る（note）</a>
+        <a class="cta-btn alt" href="https://note.com/ai_skill_kobo/m/m1c47595880f5" target="_blank" rel="noopener">全スキル更新型コンプリートパックを見る</a>
+      </div>
+    </aside>
+
+    <footer class="note-foot">
+      工房長｜AI検証＆仕組み化（@ai_skill_kobo）｜公式一次データと実測ログのみに基づく中立検証ラボ（投資助言・違法性断定は行いません）
+    </footer>
+  </div>
+
+  <script>
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // --- TAB 1: Voice & Mine Linter ---
+    let currentKind = 'x';
+    const AI_SLOP = [
+      'いかがでしたでしょうか', 'いかがでしたか', '本記事では', '徹底解説', '完全ガイド',
+      '中立的なデータ分析結果を共有', '公開いたしました', 'リリースしました',
+      'ぜひチェックしてみてください', 'ぜひご覧ください', '参考になれば幸いです',
+      '最後までお読みいただきありがとうございました', 'まとめると', '結論から言うと',
+      '〜が重要です', '圧倒的成長'
+    ];
+    const LEGAL_HYPE = ['絶対儲かる', '必ず上がる', '今すぐ買うべき', '違法確定', '詐欺確定', '100%稼げる'];
+
+    function xWeightedLen(text) {
+      const urlRegex = /https?:\/\/\S+/g;
+      const urls = text.match(urlRegex) || [];
+      const noUrl = text.replace(urlRegex, '');
+      let w = urls.length * 23;
+      for (const ch of noUrl) {
+        w += ch.charCodeAt(0) > 255 ? 2 : 1;
+      }
+      return { weight: w, urlCount: urls.length };
+    }
+
+    function runVoiceLint() {
+      const text = document.getElementById('draftInput').value;
+      const vScore = document.getElementById('vScore');
+      const vRank = document.getElementById('vRank');
+      const vIssues = document.getElementById('vIssues');
+
+      if (!text.trim()) {
+        vScore.textContent = '-- 点';
+        vRank.textContent = '入力待ち';
+        vRank.className = 'rank-badge';
+        return;
+      }
+
+      const { weight, urlCount } = xWeightedLen(text);
+      const slopHits = AI_SLOP.filter(p => text.includes(p));
+      const hypeHits = LEGAL_HYPE.filter(p => text.includes(p));
+      const hashtags = (text.match(/#[^\s#]+/g) || []);
+      const paras = text.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+      const wallLimit = currentKind === 'x' ? 110 : 200;
+      const walls = paras.filter(p => p.length > wallLimit);
+
+      let mines = 0;
+      const issues = [];
+      let score = 100;
+
+      if (currentKind === 'x' && weight > 280) {
+        score -= 25; mines++;
+        issues.push({ cls: 'err', msg: `【文字数オーバー】X加重文字数が ${weight}/280 です。無料Xでは送信不可のため削ってください。` });
+      }
+      if (currentKind === 'x' && urlCount > 0) {
+        score -= 20; mines++;
+        issues.push({ cls: 'err', msg: `【X地雷】本文に外部URLが ${urlCount}件 直貼りされています。新規〜初期垢は配信が大幅低下するためプロフ誘導か後付けリプへ逃がしてください。` });
+      }
+      if (currentKind === 'x' && hashtags.length >= 3) {
+        score -= 15; mines++;
+        issues.push({ cls: 'warn', msg: `【ハッシュタグ過多】タグが ${hashtags.length}個 あります。Xではスパム視されやすいため0〜1個が安全です。` });
+      }
+      if (slopHits.length > 0) {
+        score -= Math.min(40, slopHits.length * 14);
+        issues.push({ cls: 'err', msg: `【AIテンプレ・広報臭 ${slopHits.length}件】「${slopHits.join(' / ')}」を検知。友達にカフェで話す自然な口調へ言い換えると反応率が跳ね上がります。` });
+      }
+      if (hypeHits.length > 0) {
+        score -= 30; mines++;
+        issues.push({ cls: 'err', msg: `【法的・煽りリスク】「${hypeHits.join(' / ')}」は投資助言・断定リスク大。一次データ実測表現へ直してください。` });
+      }
+      if (walls.length > 0) {
+        score -= Math.min(20, walls.length * 10);
+        issues.push({ cls: 'warn', msg: `【スマホ文字の壁】${walls.length}箇所で1段落が長すぎます（${wallLimit}字超）。2〜3行で空行を入れると離脱が減ります。` });
+      }
+      if (!/[僕私俺自分]|正直|やらかし|びっくり|泣|実験|裏取り/.test(text)) {
+        score -= 10;
+        issues.push({ cls: 'warn', msg: '【人間味・キャラ薄め】一人称や本音・実体験の感情ワードが見当たりません。1フレーズだけ体験の温度感を足すと記憶に残ります。' });
+      }
+
+      score = Math.max(0, score);
+      document.getElementById('kWeight').textContent = `${weight} / 280`;
+      document.getElementById('kSlop').textContent = `${slopHits.length} 件`;
+      document.getElementById('kMine').textContent = `${mines} 件`;
+      document.getElementById('kWall').textContent = `${walls.length} 箇所`;
+      vScore.textContent = `${score} 点`;
+
+      let rank = 'S（プロ水準）', rcls = 'rank-badge';
+      if (score < 50) { rank = '危険（要修正）'; rcls = 'rank-badge danger'; }
+      else if (score < 75) { rank = 'B（AI臭あり）'; rcls = 'rank-badge warn'; }
+      else if (score < 90) { rank = 'A（良好）'; rcls = 'rank-badge'; }
+      vRank.textContent = rank;
+      vRank.className = rcls;
+
+      if (issues.length === 0) {
+        issues.push({ cls: 'ok', msg: '完璧です！AIテンプレ臭・X地雷・スマホ長文壁ゼロのクリーンな原稿です。' });
+      }
+      vIssues.innerHTML = issues.map(i => `<li class="issue ${i.cls}">${i.msg}</li>`).join('');
+
+      const shareText = `無料Webツール「AI臭＆X/noteシャドウバン地雷チェッカー」で下書きを診断したら【${score}点・ランク${rank}】でした！（AI臭:${slopHits.length}件 / X地雷:${mines}件）\n\n登録不要で即使える👇\nhttps://ai-skill-kobo.github.io/ai-sns-checker/`;
+      document.getElementById('vShareBtn').href = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
+    }
+
+    document.querySelectorAll('#tab-voice .chip').forEach(c => {
+      c.addEventListener('click', () => {
+        document.querySelectorAll('#tab-voice .chip').forEach(x => x.classList.remove('on'));
+        c.classList.add('on');
+        currentKind = c.dataset.kind;
+        runVoiceLint();
+      });
+    });
+    document.getElementById('draftInput').addEventListener('input', runVoiceLint);
+    document.getElementById('sampleBadBtn').addEventListener('click', () => {
+      document.getElementById('draftInput').value =
+        '本記事では最新のAIツールを徹底解説します！中立的なデータ分析結果を共有します。公開いたしましたのでぜひチェックしてみてください！https://example.com #AI #副業 #稼げる #ChatGPT いかがでしたでしょうか？';
+      runVoiceLint();
+    });
+    document.getElementById('sampleGoodBtn').addEventListener('click', () => {
+      document.getElementById('draftInput').value =
+        '正直に白状します。\nAIにX運用を丸投げしたら、見事に3日でシャドウバン状態（インプ1〜4）になりました（泣）。\n\n原因を全部ログから掘り起こして、二度と暴走しないPython強制ガードを自作しました。1/4に本当に復活するかも公開実験します！';
+      runVoiceLint();
+    });
+
+    // --- TAB 2: Shadowban Risk 10 Checks ---
+    const BAN_ITEMS = [
+      { w: 20, text: 'Xアカウント開設から14日未満なのに、外部URL（note等）付きで連投した' },
+      { w: 20, text: 'ブラウザ自動操作（Playwright等）や自動化ツールでXに投稿・リプした' },
+      { w: 15, text: 'Xの2段階認証（認証アプリ）がOFFのまま運用している' },
+      { w: 15, text: '数分以内に連続リプライ（3〜4連リプ）や連続フォローを行った' },
+      { w: 15, text: 'インプ1桁の異常を確認したあとも、予約投稿を止めずに放置した' },
+      { w: 10, text: '人間のスマホ/PCから普通にタイムラインを閲覧する時間がほぼゼロ' },
+      { w: 10, text: 'noteに1日2〜4本以上を連投したことがある' },
+      { w: 5, text: 'Xの「電話番号/メールから検索許可」や写真タグ付けが誰でもOKのまま' },
+      { w: 5, text: 'noteの「リアクションお礼（35字）」や「無料マガジン」が未設定' },
+      { w: 5, text: 'アイコンが冷たい幾何学ロゴ・自己紹介が改行ゼロのべた書き' },
+    ];
+    const banWrap = document.getElementById('banChecks');
+    BAN_ITEMS.forEach((item, idx) => {
+      const lbl = document.createElement('label');
+      lbl.className = 'chk-item';
+      lbl.innerHTML = `<input type="checkbox" data-w="${item.w}" data-i="${idx}"> <span>${item.text}</span>`;
+      lbl.querySelector('input').addEventListener('change', (e) => {
+        lbl.classList.toggle('hit', e.target.checked);
+        runBanAudit();
+      });
+      banWrap.appendChild(lbl);
+    });
+
+    function runBanAudit() {
+      let risk = 0;
+      const checked = [];
+      banWrap.querySelectorAll('input:checked').forEach(inp => {
+        risk += Number(inp.dataset.w);
+        checked.push(Number(inp.dataset.i));
+      });
+      risk = Math.min(100, risk);
+      document.getElementById('bScore').textContent = `危険度 ${risk} / 100`;
+      const bRank = document.getElementById('bRank');
+      const bAdvice = document.getElementById('bAdvice');
+      const adv = [];
+
+      if (risk >= 50) {
+        bRank.textContent = '赤信号（7日完全冷却必須）';
+        bRank.className = 'rank-badge danger';
+        adv.push({ cls: 'err', msg: '今すぐXの予約投稿を全解除し、7日間は無投稿・無リプで冷却してください（同一端末・Wi-Fiでの安易な作り直しは連鎖制限リスク大）。' });
+        adv.push({ cls: 'err', msg: 'X上のクリック・投稿操作は自動ツールを廃止し、必ず人間手動（Human-in-the-loop）へ切り替えてください。' });
+      } else if (risk >= 20) {
+        bRank.textContent = '要注意（初期設定を即修正）';
+        bRank.className = 'rank-badge warn';
+        adv.push({ cls: 'warn', msg: '認証アプリ2FAをONにし、外部URL直貼りを止めて「X完結＋プロフ誘導」へ切り替えてください。' });
+      } else {
+        bRank.textContent = '安全ゾーン';
+        bRank.className = 'rank-badge';
+        adv.push({ cls: 'ok', msg: '大きなシャドウバン地雷は踏んでいません。このペースで人間主導の自然な運用を継続してください！' });
+      }
+      if (checked.includes(6)) {
+        adv.push({ cls: 'warn', msg: 'noteの連投（1日複数本）は1記事あたりの露出を1/6近くまで落とします。最大1日1本・週2〜3本ペースを守ってください。' });
+      }
+      bAdvice.innerHTML = adv.map(a => `<li class="issue ${a.cls}">${a.msg}</li>`).join('');
+
+      const st = `X/noteシャドウバン危険度10問診断の結果は【危険度 ${risk}/100：${bRank.textContent}】でした！\nAI運用で地雷を踏みたくない人向け無料チェッカー👇\nhttps://ai-skill-kobo.github.io/ai-sns-checker/`;
+      document.getElementById('bShareBtn').href = `https://x.com/intent/tweet?text=${encodeURIComponent(st)}`;
+    }
+    runBanAudit();
+
+    // --- TAB 3: Strategy Backfire Checker ---
+    const TAG_GROUPS = {
+      tgPhase: [
+        { id: 'phase:zero_to_one', label: 'ゼロイチ期（初売上前）', on: true },
+        { id: 'phase:early_traction', label: '初期成長期（売上数件〜）', on: false },
+        { id: 'phase:scaling', label: '拡大期（月商3万〜）', on: false },
+      ],
+      tgStrength: [
+        { id: 'strength:engineering_code', label: 'コード・ツール制作', on: true },
+        { id: 'strength:primary_data_proof', label: '一次データ検証', on: true },
+        { id: 'strength:real_failure_transparency', label: '実体験・失敗ログ', on: true },
+      ],
+      tgConstraint: [
+        { id: 'constraint:low_followers', label: 'フォロワー100未満', on: true },
+        { id: 'constraint:no_waitlist', label: '事前待機リストなし', on: true },
+        { id: 'constraint:x_cooling_or_throttled', label: 'X冷却中/インプ低迷', on: true },
+        { id: 'constraint:zero_ad_budget', label: '広告費ゼロ', on: true },
+      ],
+    };
+
+    const MINI_STRATS = [
+      { id: 'ACQ-03', name: 'Engineering as Marketing（無料ミニWebツール集客）', tags: ['phase:zero_to_one', 'phase:early_traction', 'strength:engineering_code', 'constraint:low_followers', 'constraint:x_cooling_or_throttled', 'constraint:zero_ad_budget'], avoid: [], why: 'テキスト飽和時代に最も希少な「今すぐ触れる無料デモ」を入口にし、検索＆シェアから有料noteへ送客。' },
+      { id: 'ACQ-01', name: 'note DR91 × Google検索＆AI検索(GEO)資産記事', tags: ['phase:zero_to_one', 'phase:early_traction', 'strength:primary_data_proof', 'constraint:low_followers', 'constraint:x_cooling_or_throttled'], avoid: [], why: 'フォロワー0でもnoteのドメイン強度＋一次データで検索＆AI引用から継続流入する。' },
+      { id: 'MON-01', name: 'オープンコア（無料Lite版・デモ公開 → Pro有料）', tags: ['phase:zero_to_one', 'phase:early_traction', 'strength:engineering_code', 'constraint:low_followers'], avoid: [], why: '無名アカウント最大の壁「本当に動くのか？」を無料体験でゼロにしてからPro完全版を売る。' },
+      { id: 'MON-03', name: '更新型・買い切りマガジン（資産追加ごとに価格改定）', tags: ['phase:zero_to_one', 'phase:early_traction', 'phase:scaling', 'strength:engineering_code', 'strength:primary_data_proof'], avoid: [], why: '「部数」ではなく「新ツール追加」で値上げするため、0部放置の逆社会的証明が起きずサブスク疲れも回避。' },
+      { id: 'ACQ-05', name: 'Zenn / GitHub 技術特化ルート', tags: ['phase:zero_to_one', 'phase:early_traction', 'strength:engineering_code', 'constraint:x_cooling_or_throttled'], avoid: [], why: 'X冷却中でもPython・AIスキルを実際に買う開発者層へ誠実なバグ検証記事から直結。' },
+      { id: 'CNV-01', name: 'note 24時間返金ON/OFFの戦略的使い分け', tags: ['phase:zero_to_one', 'strength:real_failure_transparency', 'constraint:low_followers'], avoid: [], why: '読み物・実録系は返金ONでCVR 1.2〜1.4倍向上実測（ZIP配布単体はOFF＋無料デモで代替）。' },
+      { id: 'CNV-02', name: '無料モニター3〜5名 → 率直感想掲載後ローンチ', tags: ['phase:zero_to_one', 'constraint:low_followers', 'constraint:no_waitlist'], avoid: [], why: '売上0・感想0の壁を、発売前の実ユーザー感想（お客様の声）で突破する。' },
+      { id: 'PRC-02', name: '部数連動・段階値上げ（『〇部売れたら値上げ』）', tags: ['phase:early_traction', 'phase:scaling'], avoid: ['phase:zero_to_one', 'constraint:low_followers', 'constraint:no_waitlist'], why: '待機リストがないゼロイチ期にやると「0部売れ放置」が露出して不人気の証明になり自爆する！' },
+      { id: 'MON-07', name: '汎用AIプロンプト集の単体販売', tags: [], avoid: ['phase:zero_to_one', 'phase:early_traction', 'phase:scaling', 'strength:engineering_code', 'strength:primary_data_proof'], why: '2026年は3秒で誰でも量産できるコモディティ。実測＆技術ブランドの信頼まで毀損する。' },
+      { id: 'MON-05', name: 'noteメンバーシップ（月額サブスク）', tags: ['phase:scaling'], avoid: ['phase:zero_to_one', 'constraint:low_followers'], why: 'フォロワー数人・初売上ゼロで始めると「メンバー0人」が露出して逆効果＋更新負荷だけ増える。' },
+      { id: 'ACQ-10', name: 'ペイド広告・SNSブースト', tags: ['phase:scaling'], avoid: ['phase:zero_to_one', 'constraint:zero_ad_budget', 'constraint:no_waitlist'], why: '自然流入でCVRが未検証のまま広告費を投下すると100%赤字で資金が溶ける。' },
+    ];
+
+    function renderTagSelectors() {
+      Object.entries(TAG_GROUPS).forEach(([gid, arr]) => {
+        const el = document.getElementById(gid);
+        el.innerHTML = '';
+        arr.forEach((t, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'chip' + (t.on ? ' on' : '');
+          btn.textContent = t.label;
+          btn.addEventListener('click', () => {
+            if (gid === 'tgPhase') {
+              arr.forEach((x, i) => x.on = (i === idx));
+            } else {
+              t.on = !t.on;
+            }
+            renderTagSelectors();
+            runStrategySelector();
+          });
+          el.appendChild(btn);
+        });
+      });
+    }
+
+    function runStrategySelector() {
+      const active = new Set();
+      Object.values(TAG_GROUPS).forEach(arr => arr.forEach(t => { if (t.on) active.add(t.id); }));
+      const blocked = [], rec = [];
+      MINI_STRATS.forEach(s => {
+        const avoidHits = s.avoid.filter(a => active.has(a));
+        const matches = s.tags.filter(t => active.has(t));
+        if (avoidHits.length > 0 || s.tags.length === 0) {
+          blocked.push({ ...s, reason: avoidHits.length ? avoidHits.join(', ') : '原則非推奨' });
+        } else if (matches.length > 0) {
+          rec.push({ ...s, score: matches.length });
+        }
+      });
+      rec.sort((a, b) => b.score - a.score);
+      document.getElementById('stBlocked').innerHTML = blocked.length
+        ? blocked.map(b => `<div class="strat-card blocked"><div class="st-title">[${b.id}] ${b.name}</div><div class="st-desc">${b.why}</div></div>`).join('')
+        : '<div class="strat-card"><div class="st-desc">ブロック対象なし</div></div>';
+      document.getElementById('stRec').innerHTML = rec.slice(0, 5)
+        .map(r => `<div class="strat-card"><div class="st-title">[${r.id}] ${r.name}</div><div class="st-desc">${r.why}</div></div>`).join('');
+    }
+    renderTagSelectors();
+    runStrategySelector();
+  </script>
+</body>
+</html>
